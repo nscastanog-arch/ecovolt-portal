@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EcoVolt S.A. | Plataforma Nacional de Telemetría, Comparativa y Soporte TI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Barra Lateral -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar__brand">
+        <div class="brand-logo">⚡</div>
+        <div>
+          <h1 class="brand-title">EcoVolt S.A.</h1>
+          <span class="brand-subtitle">Red Nacional • 20 Nodos CO</span>
+        </div>
+      </div>
+
+      <nav class="sidebar__nav" aria-label="Navegación principal">
+        <button class="nav-item active" data-view="dashboard">
+          <span class="nav-icon">📊</span>
+          <span>Dashboard &amp; Comparativa</span>
+        </button>
+        <button class="nav-item" data-view="energia">
+          <span class="nav-icon">☀️</span>
+          <span>Telemetría &amp; Simulador (20)</span>
+        </button>
+        <button class="nav-item" data-view="tickets">
+          <span class="nav-icon">🎫</span>
+          <span>Mesa de Ayuda (ITSM)</span>
+          <span class="nav-badge" id="nav-ticket-count">12</span>
+        </button>
+        <button class="nav-item" data-view="cmdb">
+          <span class="nav-icon">💻</span>
+          <span>Inventario por Sede (CMDB)</span>
+        </button>
+        <button class="nav-item" data-view="kb">
+          <span class="nav-icon">📚</span>
+          <span>Base de Conocimiento</span>
+        </button>
+      </nav>
+
+      <div class="sidebar__footer">
+        <div class="system-status">
+          <span class="status-dot online"></span>
+          <div>
+            <strong>20 Nodos Conectados</strong>
+            <small>Conmutación &lt; 500ms • SSL/TLS</small>
+          </div>
+        </div>
+        <p class="credits">F.U. San Mateo • Grupo 01N67<br>A. Medellín • N. Castaño • W. Achury</p>
+      </div>
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+    <!-- Contenedor Principal -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar__left">
+          <button class="menu-toggle" id="menu-toggle" aria-label="Abrir menú">☰</button>
+          <div>
+            <h2 class="page-title" id="page-title">Dashboard Nacional y Comparativa Energética</h2>
+            <p class="page-subtitle" id="page-subtitle">Consolidado de los 20 casos en ciudades y corregimientos de Colombia</p>
+          </div>
+        </div>
+
+        <div class="topbar__right">
+          <div class="energy-pill" id="active-alerts-pill">
+            <span class="pulse-dot"></span>
+            <span>Alertas Activas: <strong id="topbar-alerts-count">0</strong></span>
+          </div>
+          <button class="btn btn--primary" id="btn-quick-ticket">+ Nuevo Ticket</button>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <!-- =========================================================
+             VISTA 1: DASHBOARD GENERAL Y TABLA COMPARATIVA (20 CASOS)
+             ========================================================= -->
+        <section class="view-section active" id="view-dashboard">
+          <!-- KPIs Nacionales -->
+          <div class="kpi-grid">
+            <article class="kpi-card">
+              <div class="kpi-card__header">
+                <span class="kpi-label">Generación Total (20 Nodos)</span>
+                <span class="kpi-icon bg-emerald">☀️</span>
+              </div>
+              <div class="kpi-value" id="kpi-total-gen">0 kW</div>
+              <div class="kpi-trend positive">Ciudades y Corregimientos activos</div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-card__header">
+                <span class="kpi-label">Ahorro Mensual EcoVolt</span>
+                <span class="kpi-icon bg-amber">💰</span>
+              </div>
+              <div class="kpi-value" id="kpi-total-savings">$0 COP</div>
+              <div class="kpi-trend positive" id="kpi-savings-pct">0% menos vs. Energía Común</div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-card__header">
+                <span class="kpi-label">Batería Promedio Red</span>
+                <span class="kpi-icon bg-blue">🔋</span>
+              </div>
+              <div class="kpi-value" id="kpi-avg-battery">0%</div>
+              <div class="progress-bar">
+                <div class="progress-bar__fill" id="kpi-battery-bar" style="width: 80%"></div>
+              </div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-card__header">
+                <span class="kpi-label">Tickets Mesa de Ayuda</span>
+                <span class="kpi-icon bg-purple">🛡️</span>
+              </div>
+              <div class="kpi-value" id="kpi-tickets-summary">12 Tickets</div>
+              <div class="kpi-trend" id="kpi-open-tickets">En seguimiento por Grupo 01N67</div>
+            </article>
+          </div>
+
+          <!-- Gráficos -->
+          <div class="dashboard-grid">
+            <article class="card">
+              <div class="card__header">
+                <div>
+                  <h3 class="card__title">Comparativa de Costo Mensual: Energía Común vs. EcoVolt</h3>
+                  <p class="card__desc">Muestra de ahorro económico en los primeros 10 nodos (en miles de COP)</p>
+                </div>
+              </div>
+              <div class="canvas-container">
+                <canvas id="comparisonChart" height="240"></canvas>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card__header">
+                <div>
+                  <h3 class="card__title">Distribución de Soporte por Responsable TI</h3>
+                  <p class="card__desc">Carga operativa entre Alexander, Nicolás y William</p>
+                </div>
+              </div>
+              <div class="canvas-container">
+                <canvas id="ticketsChart" height="240"></canvas>
+              </div>
+            </article>
+          </div>
+
+          <!-- Tabla Comparativa Completa de los 20 Casos -->
+          <article class="card mt-20">
+            <div class="card__header">
+              <div>
+                <h3 class="card__title">Tabla Comparativa Nacional (20 Casos): Energía Común vs. Tecnología EcoVolt</h3>
+                <p class="card__desc">Comparación de consumo, factura eléctrica tradicional, costo con EcoVolt y ahorro neto mensual</p>
+              </div>
+              <div class="filter-group">
+                <select id="filter-zone-type" aria-label="Filtrar por tipo de zona">
+                  <option value="Todos">Todas las ubicaciones (20)</option>
+                  <option value="Ciudad Principal">Ciudades Principales</option>
+                  <option value="Corregimiento / Zona Rural">Corregimientos y Zonas Rurales</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Ubicación (Colombia)</th>
+                    <th>Tipo Zona</th>
+                    <th>Consumo Mes</th>
+                    <th>Costo Energía Común</th>
+                    <th>Costo con EcoVolt</th>
+                    <th>Ahorro Mensual</th>
+                    <th>% Ahorro</th>
+                    <th>Estado Nodo</th>
+                  </tr>
+                </thead>
+                <tbody id="comparison-table-body"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- =========================================================
+             VISTA 2: TELEMETRÍA Y SIMULADOR EN TIEMPO REAL (20 CASOS)
+             ========================================================= -->
+        <section class="view-section" id="view-energia">
+          <!-- Panel de Alertas Dinámicas -->
+          <div class="alerts-panel" id="realtime-alerts-container"></div>
+
+          <!-- Simulador Interactivo en Tiempo Real -->
+          <article class="card simulator-card mt-20">
+            <div class="card__header">
+              <div>
+                <span class="badge badge--info">Simulador Interactivo en Tiempo Real (RF-01 / RF-02 / RF-05)</span>
+                <h3 class="card__title mt-8">Control y Modificación de Variables de Telemetría por Caso</h3>
+                <p class="card__desc">Selecciona cualquiera de los 20 casos y modifica clima, sensores o estado de maquinaria para validar la respuesta y alertas del sistema.</p>
+              </div>
+            </div>
+
+            <div class="simulator-grid">
+              <div class="form-group">
+                <label for="sim-case-select">1. Seleccionar Caso / Sede en Colombia:</label>
+                <select id="sim-case-select"></select>
+              </div>
+
+              <div class="form-group">
+                <label for="sim-weather">2. Condición Climatológica:</label>
+                <select id="sim-weather">
+                  <option value="Optimo">☀️ Despejado / Viento Óptimo (Positiva)</option>
+                  <option value="Nublado">⛅ Parcialmente Nublado (Moderada)</option>
+                  <option value="Tormenta">⛈️ Tormenta Eléctrica / Vendaval (Negativa)</option>
+                  <option value="SequiaViento">🌫️ Baja Radiación y Calma de Viento (Negativa)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="sim-machine">3. Estado Maquinaria / Hardware:</label>
+                <select id="sim-machine">
+                  <option value="Operativo">✅ Maquinaria 100% Operativa</option>
+                  <option value="FallaInversor">⚠️ Daño en Inversor Fotovoltaico</option>
+                  <option value="Sobrecalentamiento">🔥 Sobrecalentamiento Banco Baterías</option>
+                  <option value="SensorDesconectado">📡 Pérdida de Telemetría / Sensor</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="sim-solar">4. Radiación Solar (<span id="val-solar">850</span> W/m²):</label>
+                <input type="range" id="sim-solar" min="0" max="1200" step="10" value="850" />
+              </div>
+
+              <div class="form-group">
+                <label for="sim-wind">5. Velocidad Viento (<span id="val-wind">18</span> km/h):</label>
+                <input type="range" id="sim-wind" min="0" max="85" step="1" value="18" />
+              </div>
+
+              <div class="form-group">
+                <label for="sim-battery">6. Carga Baterías (<span id="val-battery">85</span>%):</label>
+                <input type="range" id="sim-battery" min="5" max="100" step="1" value="85" />
+              </div>
+            </div>
+
+            <div class="simulator-actions mt-20">
+              <button class="btn btn--primary" id="btn-apply-sim">Aplicar Cambios en Tiempo Real</button>
+              <button class="btn btn--outline" id="btn-random-event">🎲 Simular Evento Aleatorio</button>
+            </div>
+          </article>
+
+          <!-- Tarjetas de los 20 Casos en Vivo -->
+          <article class="card mt-20">
+            <div class="card__header">
+              <div>
+                <h3 class="card__title">Monitor de Telemetría en Vivo — 20 Casos Colombia</h3>
+                <p class="card__desc">Haz clic en "Editar en Simulador" sobre cualquier sede para ajustar sus valores en tiempo real.</p>
+              </div>
+            </div>
+            <div class="cases-cards-grid" id="telemetry-cases-grid"></div>
+          </article>
+        </section>
+
+        <!-- =========================================================
+             VISTA 3: MESA DE AYUDA (TICKETS VINCULADOS A LOS 20 CASOS)
+             ========================================================= -->
+        <section class="view-section" id="view-tickets">
+          <div class="service-desk-layout">
+            <!-- Formulario Nuevo Ticket -->
+            <article class="card">
+              <div class="card__header">
+                <div>
+                  <h3 class="card__title">Crear Ticket de Soporte</h3>
+                  <p class="card__desc">Vinculado a una de las 20 sedes y asignado al equipo de proyecto</p>
+                </div>
+              </div>
+              <form id="ticket-form" class="form-stack">
+                <div class="form-group">
+                  <label for="ticket-case">Sede / Caso EcoVolt *</label>
+                  <select id="ticket-case" required></select>
+                </div>
+
+                <div class="form-group">
+                  <label for="ticket-client">Persona Responsable (Cliente en Sitio) *</label>
+                  <input type="text" id="ticket-client" placeholder="Nombre del responsable en la sede" required />
+                </div>
+
+                <div class="form-group">
+                  <label for="ticket-engineer">Responsable Equipo EcoVolt (Grupo) *</label>
+                  <select id="ticket-engineer" required>
+                    <option value="Alexander Medellín">Alexander Medellín (Infraestructura &amp; Campo)</option>
+                    <option value="Nicolás Castaño">Nicolás Castaño (Redes &amp; Telemetría)</option>
+                    <option value="William Achury">William Achury (Soporte TI &amp; Service Desk)</option>
+                  </select>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="ticket-category">Categoría *</label>
+                    <select id="ticket-category" required>
+                      <option value="Hardware / Telemetría">Hardware / Telemetría</option>
+                      <option value="Energía / Inversores">Energía / Inversores</option>
+                      <option value="Redes / Conectividad">Redes / Conectividad</option>
+                      <option value="Software / Accesos">Software / Accesos</option>
+                    </select>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="ticket-priority">Prioridad (SLA) *</label>
+                    <select id="ticket-priority" required>
+                      <option value="Critica">Crítica (Resp: 15m / Sol: 2h)</option>
+                      <option value="Alta">Alta (Resp: 30m / Sol: 4h)</option>
+                      <option value="Media" selected>Media (Resp: 1h / Sol: 8h)</option>
+                      <option value="Baja">Baja (Resp: 4h / Sol: 24-48h)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="ticket-desc">Descripción del Incidente *</label>
+                  <textarea id="ticket-desc" rows="3" placeholder="Detalle técnico de la falla o solicitud..." required></textarea>
+                </div>
+
+                <button type="submit" class="btn btn--primary btn--full">Registrar Ticket en Mesa de Ayuda</button>
+              </form>
+            </article>
+
+            <!-- Tabla de Tickets -->
+            <article class="card">
+              <div class="card__header">
+                <div>
+                  <h3 class="card__title">Tickets de Soporte Activos e Históricos (12 Casos Vinculados)</h3>
+                  <p class="card__desc">Trazabilidad completa: Sede, Cliente Responsable, Ingeniero del Grupo y Estado</p>
+                </div>
+                <div class="filter-group">
+                  <select id="filter-ticket-status" aria-label="Filtrar por estado">
+                    <option value="Todos">Todos los estados</option>
+                    <option value="Abierto">Abierto</option>
+                    <option value="En Proceso">En Proceso</option>
+                    <option value="Escalado">Escalado</option>
+                    <option value="Resuelto">Resuelto</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Ticket</th>
+                      <th>Sede / Caso</th>
+                      <th>Cliente Responsable</th>
+                      <th>Resp. Grupo TI</th>
+                      <th>Prioridad / Tier</th>
+                      <th>Estado</th>
+                      <th>Acción</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tickets-table-body"></tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             VISTA 4: INVENTARIO CMDB POR CADA UNO DE LOS 20 CASOS
+             ========================================================= -->
+        <section class="view-section" id="view-cmdb">
+          <article class="card">
+            <div class="card__header">
+              <div>
+                <h3 class="card__title">Inventario de Activos Tecnológicos y Energéticos (20 Casos CMDB)</h3>
+                <p class="card__desc">Equipamiento asignado según geografía, capacidad instalada y necesidades de cada sede</p>
+              </div>
+              <div class="cmdb-filters">
+                <select id="cmdb-case-filter" aria-label="Filtrar inventario por sede">
+                  <option value="Todos">Todas las sedes (20 casos)</option>
+                </select>
+                <input type="search" id="cmdb-search" class="search-input" placeholder="Buscar equipo, serial o responsable..." />
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Código CMDB</th>
+                    <th>Caso / Sede</th>
+                    <th>Equipamiento Asignado</th>
+                    <th>Categoría</th>
+                    <th>Responsable Sitio</th>
+                    <th>Estado</th>
+                  </tr>
+                </thead>
+                <tbody id="cmdb-table-body"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- =========================================================
+             VISTA 5: BASE DE CONOCIMIENTO POR COMPLEJIDAD DE TICKET
+             ========================================================= -->
+        <section class="view-section" id="view-kb">
+          <div class="card mb-20">
+            <div class="card__header">
+              <div>
+                <h3 class="card__title">Catálogo de Tipos de Tickets y Niveles de Complejidad (ITIL)</h3>
+                <p class="card__desc">Clasificación estandarizada para la atención de incidentes y solicitudes en EcoVolt S.A.</p>
+              </div>
+              <select id="kb-complexity-filter" aria-label="Filtrar por complejidad">
+                <option value="Todas">Todas las complejidades</option>
+                <option value="Baja">Complejidad Baja (Tier 1)</option>
+                <option value="Media">Complejidad Media (Tier 2)</option>
+                <option value="Alta">Complejidad Alta (Tier 3)</option>
+                <option value="Critica">Complejidad Crítica (Tier 3 Urgente)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="kb-grid" id="kb-grid"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal Detalle y Gestión de Ticket -->
+  <div class="modal-backdrop" id="ticket-modal" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-card__header">
+        <div>
+          <span class="kpi-label">GESTIÓN DE TICKET ITSM</span>
+          <h3 id="modal-ticket-id">TKT-ECO-001</h3>
+        </div>
+        <button class="modal-close" id="modal-close" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-card__body" id="modal-ticket-body"></div>
+      <div class="modal-card__footer">
+        <button class="btn btn--outline" id="btn-copy-summary">📋 Copiar Resumen</button>
+        <button class="btn btn--primary" id="btn-advance-status">Cambiar Estado</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
